@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IBprofen — Demo (Updated Credentials)</title>
+<style>
+  :root{
+    --bg-dark: #070812;
+    --panel-dark: #0d1116;
+    --muted-dark: #9aa4b2;
+    --accent1: #7c3aed;
+    --accent2: #00d2ff;
+    --glass: rgba(255,255,255,0.04);
+    --card-radius:14px;
+    --success:#22c55e;
+    --danger:#ff6b6b;
+
+    --bg-light: #f6f9fc;
+    --panel-light: #ffffff;
+    --muted-light: #556677;
+    --text-light: #0b1220;
+  }
+
+  /* base */
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;color:#e6eef8;background:linear-gradient(180deg,var(--bg-dark),#041018);-webkit-font-smoothing:antialiased}
+  .app{min-height:100vh;display:flex;flex-direction:column}
+
+  header{padding:14px 18px;display:flex;align-items:center;gap:16px;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white}
+  .logo{display:flex;gap:12px;align-items:center}
+  .logo .icon{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;box-shadow:0 10px 40px rgba(124,58,237,0.22)}
+  .logo h1{font-size:18px;margin:0}
+  .spacer{flex:1}
+  nav{display:flex;gap:10px;align-items:center}
+  nav button{background:transparent;border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.95);padding:8px 12px;border-radius:10px;cursor:pointer}
+  nav button:hover{transform:translateY(-2px)}
+
+  /* layout */
+  main{display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px}
+  .left{position:sticky;top:18px;height:calc(100vh - 36px);overflow:auto;padding-right:6px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:var(--card-radius);box-shadow:0 10px 40px rgba(2,6,23,0.6);border:1px solid var(--glass);margin-bottom:14px}
+  h2{font-size:15px;color:var(--accent2);margin:0 0 8px 0}
+  p.small{font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:10px}
+
+  label{display:block;font-size:13px;color:rgba(255,255,255,0.65);margin-top:8px}
+  input[type="text"], input[type="password"], input[type="number"], select, textarea{
+    width:100%;padding:10px;border-radius:10px;border:none;background:rgba(255,255,255,0.02);color:#eef7ff;margin-top:6px;outline:none;
+  }
+  textarea{resize:vertical}
+
+  button.primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#071018;border:none;padding:10px 12px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:10px;box-shadow:0 10px 30px rgba(0,210,255,0.06)}
+  button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:rgba(255,255,255,0.8);padding:8px 10px;border-radius:10px;cursor:pointer;margin-top:8px}
+  .tiny{font-size:12px;color:rgba(255,255,255,0.7)}
+  .cred{font-size:12px;color:#bcdcff;margin-top:6px;opacity:0.95}
+
+  .right{min-height:60vh}
+  .welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .stat{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02)}
+  .stat h3{margin:0;font-size:13px;color:var(--accent2)}
+  .stat p{margin:6px 0 0 0;color:rgba(255,255,255,0.75);font-size:13px}
+
+  .list{margin-top:12px}
+  .list .row{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;margin-bottom:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)}
+  .chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02);color:rgba(255,255,255,0.8);font-size:13px}
+
+  .form-inline{display:flex;gap:8px}
+  .form-inline input{flex:1}
+
+  footer{padding:12px 18px;color:rgba(255,255,255,0.6);text-align:center;margin-top:14px}
+
+  .modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(2,6,23,0.7);display:flex;align-items:center;justify-content:center;z-index:999}
+  .modal .box{width:820px;max-width:96%;padding:18px;border-radius:12px;background:linear-gradient(180deg,#07101a,#0b1218);border:1px solid rgba(255,255,255,0.03)}
+  .row{display:flex;gap:12px;align-items:center}
+  .muted{color:rgba(255,255,255,0.65)}
+
+  /* responsive */
+  @media (max-width:1100px){ main{grid-template-columns:1fr;padding:12px} .left{position:static;height:auto} }
+
+  /* Light theme overrides */
+  body.light{
+    color:var(--text-light);
+    background:linear-gradient(180deg,var(--bg-light),#e6f0f8);
+  }
+  body.light .card{background:var(--panel-light);border:1px solid rgba(11,18,32,0.04);box-shadow:0 6px 20px rgba(9,30,60,0.04);color:var(--text-light)}
+  body.light input, body.light textarea{background:#f3f7fb;color:var(--text-light)}
+  body.light .tiny{color:var(--muted-light)}
+  body.light nav button{color:var(--text-light);border-color:rgba(0,0,0,0.05)}
+  body.light .chip{background:#f4f8fb;color:var(--muted-light)}
+  body.light header{filter:brightness(0.98)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <div class="icon">IB</div>
+      <div>
+        <h1>IBprofen</h1>
+        <div class="tiny muted">Demo medical platform — offline</div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <nav>
+      <button id="navHome">Главная</button>
+      <button id="navAbout">О системе</button>
+      <button id="btnExport">Экспорт DB</button>
+      <button id="btnImport">Импорт DB</button>
+      <button id="themeToggle">Тёмная/Светлая</button>
+      <button id="btnReset">Сброс demo</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- LEFT panel: auth & quick controls -->
+    <div class="left">
+      <div class="card" id="authCard">
+        <h2>Вход</h2>
+        <p class="small">Введите логин и пароль. После первого входа можно установить 4-значный PIN для быстрого входа.</p>
+
+        <label>Логин</label>
+        <input id="loginInput" type="text" placeholder="login" />
+
+        <label>Пароль</label>
+        <input id="passInput" type="password" placeholder="password" />
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="primary" id="btnLogin">Войти</button>
+          <button class="ghost" id="btnFastPin">Быстрый PIN</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="ghost" id="btnRegisterPatient">Регистрация пациента</button>
+        </div>
+
+        <p class="tiny" style="margin-top:8px">Seed users (демо): логины и пароли видны в интерфейсе для удобства показа.</p>
+      </div>
+
+      <!-- PIN panel -->
+      <div class="card" id="pinCard" style="display:none">
+        <h2>Быстрый вход (PIN)</h2>
+        <p class="small">Введите 4-значный PIN, сохранённый при первом входе.</p>
+        <label>PIN</label>
+        <input id="pinInput" maxlength="6" />
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="primary" id="btnPinLogin">Войти по PIN</button>
+          <button class="ghost" id="btnPinBack">Назад</button>
+        </div>
+      </div>
+
+      <!-- Register patient -->
+      <div class="card" id="regCard" style="display:none">
+        <h2>Регистрация пациента</h2>
+        <label>ФИО</label><input id="regName" placeholder="Иван Иванов" />
+        <label>Возраст</label><input id="regAge" type="number" min="0" />
+        <label>Пароль</label><input id="regPass" placeholder="пароль" />
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="primary" id="btnCreate">Создать</button>
+          <button class="ghost" id="btnCancelReg">Отмена</button>
+        </div>
+      </div>
+
+      <!-- Admin quick tools -->
+      <div class="card" id="adminTools" style="display:none">
+        <h2>Admin tools</h2>
+        <p class="small">Админ: управление пользователями и просмотр базы.</p>
+        <div style="display:flex;gap:8px">
+          <button class="primary" id="btnShowAll">Показать всех пациентов</button>
+          <button class="ghost" id="btnShowDoctors">Показать врачей</button>
+        </div>
+        <div style="margin-top:8px" id="adminQuickList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Инфо</h2>
+        <p class="small">Этот demo использует localStorage. Добавь/удали данные, экспортируй JSON после презентации.</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: main area -->
+    <div class="right">
+      <div class="welcome">
+        <div>
+          <h2 id="mainTitle">Добро пожаловать в IBprofen</h2>
+          <div class="tiny muted" id="mainSubtitle">Пожалуйста, войдите в систему</div>
+        </div>
+        <div id="userCard" class="card" style="display:none;min-width:260px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div id="userRole" class="tiny muted">ROLE</div>
+              <div id="userName" style="font-weight:700"></div>
+              <div id="userCred" class="cred"></div>
+            </div>
+            <div style="text-align:right">
+              <div class="tiny muted">Баланс <span id="userBalance">0</span> KZT</div>
+              <div style="height:8px"></div>
+              <button id="btnLogout" class="ghost">Выйти</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home / stats -->
+      <div id="homeView" class="card">
+        <h3>Обзор системы</h3>
+        <p class="small">IBprofen — демо-платформа для управления медицинскими записями и приёмами.</p>
+        <div class="panel-grid" style="margin-top:12px">
+          <div class="stat"><h3>Пациенты</h3><p id="statPatients" class="tiny muted">—</p></div>
+          <div class="stat"><h3>Врачи</h3><p id="statDoctors" class="tiny muted">—</p></div>
+          <div class="stat"><h3>Записи</h3><p id="statAppts" class="tiny muted">—</p></div>
+        </div>
+      </div>
+
+      <!-- Patient dashboard -->
+      <div id="patientView" style="display:none">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3 id="ptName">Пациент</h3>
+              <div class="tiny muted" id="ptLogin">login</div>
+              <div id="ptCred" class="cred"></div>
+            </div>
+            <div class="tiny muted">Бонусы: <b id="ptBonus">0</b> &nbsp; Штрафы: <b id="ptFines">0</b></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <h4 class="tiny muted">Быстрая запись</h4>
+            <div class="form-inline" style="margin-top:8px">
+              <input id="ptReason" placeholder="Причина / симптомы" />
+              <select id="ptDoctorSelect"></select>
+              <input id="ptWhen" type="datetime-local" />
+              <button class="primary" id="ptBook">Записаться</button>
+            </div>
+            <div id="ptAppts" class="list"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>История медицинских записей</h4>
+          <div id="ptCards" class="list"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="newCardText" placeholder="Добавить заметку (демо)"/>
+            <button class="ghost" id="ptAddNote">Запросить у врача</button>
+          </div>
+          <p class="tiny muted" style="margin-top:8px">Статус: <span id="ptStatus">—</span></p>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>Счёт</h4>
+          <p class="tiny muted">Баланс: <b id="ptBalance">0</b> KZT</p>
+          <div style="display:flex;gap:8px">
+            <input id="ptTopup" type="number" placeholder="Сумма" />
+            <button class="primary" id="ptTopupBtn">Пополнить</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor dashboard -->
+      <div id="doctorView" style="display:none">
+        <div class="card">
+          <h3>Список пациентов</h3>
+          <div id="docPatients" class="list"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Мои записи</h3>
+          <div id="docAppts" class="list"></div>
+        </div>
+      </div>
+
+      <!-- Admin dashboard -->
+      <div id="adminView" style="display:none">
+        <div class="card">
+          <h3>Админ-панель</h3>
+          <p class="small">Управление аккаунтами и доступ к экспорту базы.</p>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="primary" id="adminCreatePatient">Создать пациента (быстро)</button>
+            <button class="ghost" id="adminExport">Экспорт JSON</button>
+            <button class="ghost" id="adminSeed">Seed demo</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Все пациенты</h3>
+          <div id="adminPatientList" class="list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2025 IBprofen — Demo. Все данные локальны.</footer>
+</div>
+
+<!-- modal root -->
+<div id="modalRoot" style="display:none"></div>
+
+<script>
+/* ===============================
+   OFFLINE DEMO DB (localStorage) - UPDATED
+   =============================== */
+const LS_KEY = 'ibprofen_demo_v_final';
+
+function uid(pref='id'){ return pref + '_' + Math.random().toString(36).slice(2,9); }
+function now(){ return new Date().toISOString(); }
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function saveDB(db){ localStorage.setItem(LS_KEY, JSON.stringify(db)); }
+
+/* Initial seed (updated credentials & names) */
+const SEED = {
+  users: [
+    { id:'u_admin', login:'admin', pass:'Jony707', role:'admin', name:'Довронов Жонибек', pin:null, balance:0 },
+    { id:'u_doc1', login:'doctor', pass:'Adlet990', role:'doctor', name:'Мәріпбек Адлет', pin:null, balance:0 },
+    { id:'u_doc2', login:'doctor', pass:'Imran990', role:'doctor', name:'Наниев Имран', pin:null, balance:0 }
+  ],
+  patients: [
+    { id:'p_arman', login:'Myrzakunurov_Arman', pass:'Alaton1', name:'Мырзакунуров Арман', age:30, balance:200, bonus:5, fines:0, status:'—', pin:null },
+    { id:'p_dinara', login:'Kozhamzharova_Dinara', pass:'Alaton1', name:'Кожамжарова Динара', age:28, balance:50, bonus:1, fines:0, status:'—', pin:null },
+    { id:'p_filho', login:'Filko_Ivan', pass:'Alaton1', name:'Филко Иван', age:40, balance:0, bonus:0, fines:0, status:'—', pin:null }
+  ],
+  appointments: [
+    { id: uid('a'), patientId:'p_arman', doctorId:'u_doc1', when: new Date(Date.now() + 3600*1000).toISOString(), reason:'Routine check', status:'scheduled', created: now() }
+  ],
+  cards: [
+    { id: uid('c'), patientId:'p_arman', createdBy:'u_doc1', createdByName:'Мәріпбек Адлет', note:'Demo note: annual check — no issues.', diagnosis:'—', createdAt: now() }
+  ]
+};
+
+let DB = loadDB() || JSON.parse(JSON.stringify(SEED));
+saveDB(DB);
+
+/* ===============================
+   Helpers
+   =============================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+function findUser(login, pass){
+  // find exact match among users and patients
+  const u = DB.users.find(x => x.login === login && x.pass === pass);
+  if(u) return u;
+  const p = DB.patients.find(x => x.login === login && x.pass === pass);
+  if(p) return p;
+  return null;
+}
+function findById(id){
+  return DB.users.concat(DB.patients).find(x=>x.id===id);
+}
+function findByLoginAndPass(login, pass){
+  return findUser(login, pass);
+}
+
+function updateStatsUI(){
+  $('#statPatients').textContent = DB.patients.length;
+  $('#statDoctors').textContent = DB.users.filter(u=>u.role==='doctor').length;
+  $('#statAppts').textContent = DB.appointments.length;
+  saveDB(DB);
+}
+
+/* ===============================
+   STATE
+   =============================== */
+let SESSION = null; // { id, role, login, name }
+
+/* ===============================
+   AUTH / UI bindings
+   =============================== */
+$('#btnLogin').addEventListener('click', ()=> {
+  const login = $('#loginInput').value.trim();
+  const pass = $('#passInput').value;
+  if(!login || !pass) return alert('Введите логин и пароль');
+  const user = findByLoginAndPass(login, pass);
+  if(!user) return alert('Пользователь не найден или неверный пароль');
+  // set session
+  SESSION = { id: user.id, role: user.role || (DB.patients.find(p=>p.id===user.id) ? 'patient' : 'patient'), login: user.login, name: user.name || user.login };
+  // allow pin set
+  if(!user.pin){
+    const setPin = confirm('Установить 4-значный PIN для быстрого входа? (опция)');
+    if(setPin){
+      const p = prompt('Введите 4 цифры PIN:');
+      if(p && /^\d{4}$/.test(p)){ user.pin = p; saveDB(DB); alert('PIN установлен'); }
+      else alert('PIN не установлен (требуются 4 цифры)');
+    }
+  }
+  $('#loginInput').value=''; $('#passInput').value='';
+  renderForSession();
+});
+
+$('#btnFastPin').addEventListener('click', ()=> {
+  $('#authCard').style.display='none';
+  $('#pinCard').style.display='block';
+});
+$('#btnPinBack').addEventListener('click', ()=> {
+  $('#pinCard').style.display='none';
+  $('#authCard').style.display='block';
+});
+$('#btnPinLogin').addEventListener('click', ()=> {
+  const pin = $('#pinInput').value.trim();
+  if(!pin) return alert('Введите PIN');
+  const u = DB.users.concat(DB.patients).find(x=>x.pin === pin);
+  if(!u) return alert('PIN не найден');
+  SESSION = { id: u.id, role: u.role || 'patient', login: u.login, name: u.name || u.login };
+  $('#pinInput').value=''; renderForSession();
+});
+
+/* Register patient (basic) */
+$('#btnRegisterPatient').addEventListener('click', ()=> {
+  $('#authCard').style.display='none';
+  $('#regCard').style.display='block';
+});
+$('#btnCancelReg').addEventListener('click', ()=> {
+  $('#regCard').style.display='none'; $('#authCard').style.display='block';
+});
+$('#btnCreate').addEventListener('click', ()=> {
+  const name = $('#regName').value.trim();
+  const age = Number($('#regAge').value) || 0;
+  const pass = $('#regPass').value.trim();
+  if(!name || !pass) return alert('Введите имя и пароль');
+  const login = name.replace(/\s+/g,'_');
+  const id = 'p_' + Math.random().toString(36).slice(2,8);
+  DB.patients.push({ id, login, pass, name, age, balance:0, bonus:0, fines:0, status:'—', pin:null });
+  saveDB(DB); updateStatsUI();
+  alert('Пациент создан: ' + login + ' / ' + pass);
+  $('#regName').value=''; $('#regAge').value=''; $('#regPass').value='';
+  $('#regCard').style.display='none'; $('#authCard').style.display='block';
+});
+
+/* Logout */
+$('#btnLogout').addEventListener('click', ()=> {
+  SESSION = null; renderForSession();
+});
+
+/* Nav */
+$('#navHome').addEventListener('click', ()=> { showView('home'); });
+$('#navAbout').addEventListener('click', ()=> {
+  openModal('О системе', `<p class="small">IBprofen — демо-платформа для хакатона. Локальные данные, переключение тем, экспорт/импорт.</p>`);
+});
+
+/* Export / Import / Reset */
+$('#btnExport').addEventListener('click', ()=> {
+  const data = JSON.stringify(DB, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'ibprofen_db.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+$('#btnImport').addEventListener('click', ()=> {
+  const input = document.createElement('input'); input.type='file'; input.accept='.json';
+  input.onchange = (e)=> {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=> {
+      try{
+        const obj = JSON.parse(reader.result);
+        if(confirm('Загрузить импортированные данные и перезаписать локальную базу?')){ DB = obj; saveDB(DB); updateStatsUI(); renderForSession(); alert('Импорт выполнен'); }
+      }catch(err){ alert('Ошибка парсинга JSON'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+});
+
+$('#btnReset').addEventListener('click', ()=> {
+  if(confirm('Сбросить demo к исходным данным?')){ DB = JSON.parse(JSON.stringify(SEED)); saveDB(DB); updateStatsUI(); renderForSession(); alert('Сброшено'); }
+});
+
+/* Theme toggle */
+$('#themeToggle').addEventListener('click', ()=> {
+  document.body.classList.toggle('light');
+});
+
+/* Admin quick buttons */
+$('#btnShowAll').addEventListener('click', ()=> renderAdminPatients());
+$('#btnShowDoctors').addEventListener('click', ()=> renderAdminDoctors());
+$('#adminCreatePatient').addEventListener('click', ()=> {
+  const id = 'p_' + Math.random().toString(36).slice(2,8);
+  const login = 'patient' + (DB.patients.length+1);
+  DB.patients.push({ id, login, pass:'Alaton1', name:'New Patient', age:0, balance:0, bonus:0, fines:0, status:'—', pin:null });
+  saveDB(DB); updateStatsUI(); renderAdminPatients(); alert('Пациент создан: ' + login + ' / Alaton1');
+});
+$('#adminExport').addEventListener('click', ()=> $('#btnExport').click());
+$('#adminSeed').addEventListener('click', ()=> { DB = JSON.parse(JSON.stringify(SEED)); saveDB(DB); updateStatsUI(); renderForSession(); alert('Seed restored'); });
+
+/* ===============================
+   RENDER & VIEWS
+   =============================== */
+
+function renderForSession(){
+  updateStatsUI();
+  $('#authCard').style.display = SESSION ? 'none' : 'block';
+  $('#pinCard').style.display = 'none';
+  $('#regCard').style.display = 'none';
+  $('#adminTools').style.display = 'none';
+  $('#userCard').style.display = SESSION ? 'block' : 'none';
+  if(!SESSION){
+    $('#mainTitle').textContent = 'Добро пожаловать в IBprofen';
+    $('#mainSubtitle').textContent = 'Пожалуйста, войдите в систему';
+    showView('home');
+    return;
+  }
+  const me = findById(SESSION.id);
+  $('#userName').textContent = me.name || SESSION.login;
+  $('#userRole').textContent = (SESSION.role || 'patient').toUpperCase();
+  $('#userCred').textContent = `login: ${me.login} / pass: ${me.pass}`;
+  $('#userBalance').textContent = me.balance || 0;
+
+  if(SESSION.role === 'patient'){
+    showPatientView(SESSION.id);
+  } else if(SESSION.role === 'doctor'){
+    showDoctorView(SESSION.id);
+  } else if(SESSION.role === 'admin'){
+    $('#adminTools').style.display = 'block';
+    showAdminView();
+  }
+}
+
+/* show/hide main views */
+function showView(name){
+  $('#homeView').style.display = name==='home' ? 'block' : 'none';
+  $('#patientView').style.display = name==='patient' ? 'block' : 'none';
+  $('#doctorView').style.display = name==='doctor' ? 'block' : 'none';
+  $('#adminView').style.display = name==='admin' ? 'block' : 'none';
+}
+
+/* PATIENT view */
+function showPatientView(pid){
+  showView('patient');
+  const p = DB.patients.find(x=>x.id===pid);
+  if(!p) return alert('Пациент не найден');
+  $('#ptName').textContent = p.name;
+  $('#ptLogin').textContent = p.login;
+  $('#ptCred').textContent = `login: ${p.login} / pass: ${p.pass}`;
+  $('#ptBonus').textContent = p.bonus || 0;
+  $('#ptFines').textContent = p.fines || 0;
+  $('#ptBalance').textContent = p.balance || 0;
+  $('#ptStatus').textContent = p.status || '—';
+
+  // doctors select
+  const sel = $('#ptDoctorSelect'); sel.innerHTML = '';
+  DB.users.filter(u=>u.role==='doctor').forEach(d=>{
+    const opt = document.createElement('option'); opt.value = d.id; opt.textContent = d.name + ' (' + d.login + ')'; sel.appendChild(opt);
+  });
+
+  renderPatientAppts(pid);
+  renderPatientCards(pid);
+
+  // handlers
+  $('#ptBook').onclick = ()=> {
+    const reason = $('#ptReason').value.trim();
+    const doctorId = $('#ptDoctorSelect').value;
+    const when = $('#ptWhen').value;
+    if(!reason || !doctorId || !when) return alert('Заполните причину, врача и дату/время');
+    const ap = { id: uid('a'), patientId: pid, doctorId, when: new Date(when).toISOString(), reason, status:'scheduled', created: now() };
+    DB.appointments.push(ap); saveDB(DB); updateStatsUI();
+    $('#ptReason').value=''; $('#ptWhen').value='';
+    renderPatientAppts(pid);
+    alert('Запись создана');
+  };
+
+  $('#ptAddNote').onclick = ()=> {
+    const text = $('#newCardText').value.trim();
+    if(!text) return alert('Введите текст заметки');
+    // create a request note (demo) — not an official medical entry
+    DB.cards.push({ id: uid('c'), patientId: pid, createdBy: SESSION.id, createdByName: SESSION.name, note: 'Patient note request: ' + text, diagnosis:'—', createdAt: now() });
+    saveDB(DB); renderPatientCards(pid); $('#newCardText').value=''; alert('Заметка добавлена как запрос (демо)');
+  };
+
+  $('#ptTopupBtn').onclick = ()=> {
+    const amt = Number($('#ptTopup').value) || 0;
+    if(amt<=0) return alert('Введите сумму');
+    p.balance = (p.balance || 0) + amt; saveDB(DB); renderForSession(); $('#ptTopup').value=''; alert('Счёт пополнен');
+  };
+}
+
+function renderPatientAppts(pid){
+  const list = $('#ptAppts'); list.innerHTML = '<h4 class="tiny muted">Мои записи</h4>';
+  const appts = DB.appointments.filter(a=>a.patientId===pid).sort((a,b)=>new Date(a.when)-new Date(b.when));
+  if(!appts.length) return list.innerHTML += '<div class="tiny muted">Нет записей</div>';
+  appts.forEach(a=>{
+    const doc = DB.users.find(u=>u.id===a.doctorId);
+    const row = document.createElement('div'); row.className='row';
+    row.innerHTML = `<div><b>${doc?.name||'Доктор'}</b><div class="muted tiny">${new Date(a.when).toLocaleString()} • ${a.reason}</div></div>
+      <div class="center"><div class="chip">${a.status}</div>${a.status==='scheduled' ? '<button class="ghost" data-id="'+a.id+'">Отменить</button>' : ''}</div>`;
+    list.appendChild(row);
+    const btn = row.querySelector('button');
+    if(btn) btn.addEventListener('click', ()=> {
+      if(!confirm('Отменить запись?')) return;
+      a.status = 'missed'; saveDB(DB);
+      const pat = DB.patients.find(p=>p.id===pid); pat.fines = (pat.fines||0) + 100; saveDB(DB);
+      renderPatientAppts(pid); renderForSession(); alert('Запись отменена. (демо) Штраф 100 KZT добавлен');
+    });
+  });
+}
+
+function renderPatientCards(pid){
+  const cont = $('#ptCards'); cont.innerHTML = '<h4 class="tiny muted">Мед. записи</h4>';
+  const cards = DB.cards.filter(c=>c.patientId===pid).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  if(!cards.length) cont.innerHTML += '<div class="tiny muted">Нет записей</div>';
+  cards.forEach(c=>{
+    const div = document.createElement('div'); div.className='row';
+    div.innerHTML = `<div><b>${c.diagnosis || 'Запись'}</b><div class="muted tiny">${new Date(c.createdAt).toLocaleString()} • ${c.createdByName||'—'}</div><div class="tiny muted">${c.note}</div></div>`;
+    cont.appendChild(div);
+  });
+}
+
+/* DOCTOR view */
+function showDoctorView(docId){
+  showView('doctor');
+  // patients list
+  const container = $('#docPatients'); container.innerHTML = '';
+  DB.patients.forEach(p=>{
+    const row = document.createElement('div'); row.className='row';
+    row.innerHTML = `<div><b>${p.name}</b><div class="tiny muted">${p.login}</div><div class="cred">login: ${p.login} / pass: ${p.pass}</div></div>
+      <div><button class="ghost" data-id="${p.id}">Открыть</button></div>`;
+    container.appendChild(row);
+    row.querySelector('button').addEventListener('click', ()=> openPatientModal(p.id));
+  });
+
+  // doctor's appointments
+  const appts = DB.appointments.filter(a=>a.doctorId===docId).sort((a,b)=>new Date(a.when)-new Date(b.when));
+  const apCont = $('#docAppts'); apCont.innerHTML = '';
+  if(!appts.length) apCont.innerHTML = '<div class="tiny muted">Нет записей</div>';
+  appts.forEach(a=>{
+    const p = DB.patients.find(x=>x.id===a.patientId);
+    const row = document.createElement('div'); row.className='row';
+    row.innerHTML = `<div><b>${p?.name||'Пациент'}</b><div class="muted tiny">${new Date(a.when).toLocaleString()} • ${a.reason}</div></div>
+      <div class="center"><div class="chip">${a.status}</div>${a.status==='scheduled' ? '<button class="primary" data-id="'+a.id+'">Пришел</button>' : ''}</div>`;
+    apCont.appendChild(row);
+    const btn = row.querySelector('button.primary');
+    if(btn) btn.addEventListener('click', ()=> {
+      if(!confirm('Отметить пациента как пришедшего?')) return;
+      a.status = 'done';
+      const pat = DB.patients.find(x=>x.id===a.patientId); pat.bonus = (pat.bonus||0) + 5;
+      DB.cards.push({ id: uid('c'), patientId: a.patientId, createdBy: docId, createdByName: DB.users.find(u=>u.id===docId)?.name || 'Doctor', note:'Visit: ' + a.reason, diagnosis:'Consult', createdAt: now() });
+      saveDB(DB); updateStatsUI(); renderForSession(); alert('Отмечено. Бонус +5 начислен. Мед. запись добавлена.');
+      showDoctorView(docId);
+    });
+  });
+}
+
+/* ADMIN view */
+function showAdminView(){
+  showView('admin');
+  renderAdminPatients();
+  renderAdminDoctors();
+  $('#adminQuickList').innerHTML = '';
+}
+
+function renderAdminPatients(){
+  const out = $('#adminPatientList'); out.innerHTML = '';
+  DB.patients.forEach(p=>{
+    const row = document.createElement('div'); row.className='row';
+    row.innerHTML = `<div><b>${p.name}</b><div class="tiny muted">${p.login}</div><div class="cred">login: ${p.login} / pass: ${p.pass}</div></div>
+      <div class="center"><div class="chip">Баланс ${p.balance}</div><button class="ghost" data-id="${p.id}">Открыть</button></div>`;
+    out.appendChild(row);
+    row.querySelector('button').addEventListener('click', ()=> openPatientModal(p.id));
+  });
+}
+
+function renderAdminDoctors(){
+  const out = $('#allDoctors'); // might not exist on some views
+  if(out) out.innerHTML = '';
+  DB.users.filter(u=>u.role==='doctor').forEach(d=>{
+    const row = document.createElement('div'); row.className='row';
+    row.innerHTML = `<div><b>${d.name}</b><div class="tiny muted">${d.login}</div><div class="cred">login: ${d.login} / pass: ${d.pass}</div></div><div><div class="chip">DOCTOR</div></div>`;
+    if(out) out.appendChild(row);
+  });
+}
+
+/* Modal: patient detail for doctor/admin */
+function openPatientModal(pid){
+  const p = DB.patients.find(x=>x.id===pid); if(!p) return alert('Пациент не найден');
+  const root = $('#modalRoot'); root.style.display='block';
+  const html = `<div class="modal"><div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${p.name}</h3><button id="modalClose" class="ghost">✕</button></div>
+    <div style="margin-top:10px" class="row"><div style="flex:1"><label>Возраст</label><input id="m_age" value="${p.age}"/></div><div style="width:12px"></div><div style="flex:1"><label>Баланс</label><input id="m_bal" value="${p.balance}"/></div></div>
+    <label style="margin-top:8px">Штрафы</label><input id="m_fines" value="${p.fines||0}"/>
+    <label style="margin-top:8px">Бонусы</label><input id="m_bonus" value="${p.bonus||0}"/>
+    <label style="margin-top:8px">Добавить заметку (мед. запись)</label><textarea id="m_note" style="min-height:80px"></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="primary" id="m_save">Сохранить</button><button class="ghost" id="m_cancel">Закрыть</button></div>
+    <div style="margin-top:12px"><h4 class="tiny muted">Мед. записи</h4><div id="m_cards"></div></div>
+    <div style="margin-top:12px" class="tiny muted">Credentials: <span class="cred">login: ${p.login} / pass: ${p.pass}</span></div>
+  </div></div>`;
+  root.innerHTML = html;
+  $('#modalClose').addEventListener('click', ()=> { root.style.display='none'; root.innerHTML=''; });
+  $('#m_cancel').addEventListener('click', ()=> { root.style.display='none'; root.innerHTML=''; });
+
+  // render cards
+  const cards = DB.cards.filter(c=>c.patientId===pid).sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+  const mc = $('#m_cards'); mc.innerHTML = '';
+  if(!cards.length) mc.innerHTML = '<div class="tiny muted">Нет записей</div>';
+  cards.forEach(c=>{
+    const div = document.createElement('div'); div.className='row';
+    div.innerHTML = `<div><b>${c.diagnosis || 'Запись'}</b><div class="muted tiny">${new Date(c.createdAt).toLocaleString()} • ${c.createdByName||'—'}</div><div class="tiny muted">${c.note}</div></div>`;
+    mc.appendChild(div);
+  });
+
+  $('#m_save').addEventListener('click', ()=> {
+    p.age = Number($('#m_age').value) || p.age;
+    p.balance = Number($('#m_bal').value) || p.balance;
+    p.fines = Number($('#m_fines').value) || 0;
+    p.bonus = Number($('#m_bonus').value) || 0;
+    const note = $('#m_note').value.trim();
+    if(note){
+      DB.cards.push({ id: uid('c'), patientId: pid, createdBy: SESSION.id, createdByName: SESSION.name, note, diagnosis:'Manual entry', createdAt: now() });
+    }
+    saveDB(DB); updateStatsUI(); renderForSession();
+    alert('Сохранено');
+    root.style.display='none'; root.innerHTML='';
+  });
+}
+
+/* Modal helper */
+function openModal(title, html){
+  const root = $('#modalRoot'); root.style.display='block';
+  root.innerHTML = `<div class="modal"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${title}</h3><button id="m_close" class="ghost">✕</button></div><div style="margin-top:12px">${html}</div></div></div>`;
+  $('#m_close').addEventListener('click', ()=> { root.style.display='none'; root.innerHTML=''; });
+}
+
+/* Init render */
+(function init(){
+  updateStatsUI();
+  renderForSession();
+})();
+
+/* Quick keyboard Enter login */
+$('#passInput').addEventListener('keydown', e=> { if(e.key === 'Enter') $('#btnLogin').click(); });
+
+</script>
+</body>
+</html>
